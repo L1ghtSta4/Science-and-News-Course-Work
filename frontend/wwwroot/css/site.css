@@ -1,0 +1,18 @@
+html,
+body {
+    height: 100%;
+}
+
+h1 {
+    color: #343a40;
+}
+
+.card {
+    border: 1px solid #e3e6ea;
+    border-radius: 8px;
+    transition: transform 0.2s;
+}
+
+    .card:hover {
+        transform: scale(1.05);
+    }

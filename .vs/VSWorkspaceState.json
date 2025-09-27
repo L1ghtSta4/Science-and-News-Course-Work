@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\backend",
+    "\\backend\\Controllers",
+    "\\bin",
+    "\\frontend\\wwwroot",
+    "\\obj",
+    "\\obj\\Release",
+    "\\obj\\Release\\net9.0\\ref",
+    "\\obj\\Release\\net9.0\\refint",
+    "\\Properties"
+  ],
+  "SelectedNode": "\\backend\\Science_and_News.csproj",
+  "PreviewInSolutionExplorer": false
+}

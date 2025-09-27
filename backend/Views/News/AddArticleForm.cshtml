@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Добавить статью";
+}
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Добавить новую статью</h1>
+
+    <form asp-action="AddArticle" asp-controller="News" method="post">
+        <div class="form-group">
+            <label for="Title">Заголовок статьи</label>
+            <input type="text" class="form-control" id="Title" name="Title" placeholder="Введите заголовок" required>
+        </div>
+
+        <div class="form-group">
+            <label for="Content">Содержание статьи</label>
+            <textarea class="form-control" id="Content" name="Content" rows="5" placeholder="Введите текст статьи" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="Category">Категория</label>
+            <input type="text" class="form-control" id="Category" name="Category" placeholder="Введите категорию" required>
+        </div>
+
+        <div class="form-group">
+            <label for="ImageUrl">URL изображения</label>
+            <input type="url" class="form-control" id="ImageUrl" name="ImageUrl" placeholder="Введите URL изображения" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Добавить статью</button>
+    </form>
+</div>

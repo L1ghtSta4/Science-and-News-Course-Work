@@ -1,0 +1,161 @@
+﻿@using Science_and_News.Models.Enums
+@model PaginationArticlesModel;
+
+@{
+    ViewData["Title"] = "Новости";
+
+    var pageUrlBuilder = new Func<int, string>(
+    page => TryGetQueryString(out var queryString, "page")
+        ? $"?page={page}&{queryString}"
+        : $"?page={page}");
+
+    var orderUrlBuilder = new Func<OrderType, string>(
+    type => TryGetQueryString(out var queryString, "order")
+            ? $"?order={type:D}&{queryString}"
+            : $"?order={type:D}");
+
+
+    var orderTypes = new[]
+    {
+        new
+        {
+            Type = OrderType.DateDescending,
+            Name = "По дате (от новых к старым)"
+        },
+        new
+
+        {
+            Type = OrderType.DateAscending,
+            Name = "По дате (от старых к новым)"
+        }
+    };
+}
+
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Добро пожаловать в Science and News!</h1>
+    <p class="text-center text-muted">Последние статьи о науке и технологиях</p>
+    <div class="d-flex mt-4 justify-content-between flex-wrap">
+        <div class="dropdown">
+            <button class="btn btn-lg btn-secondary dropdown-toggle my-2" data-bs-toggle="dropdown" aria-expanded="false">
+                Сортировка
+            </button>
+            <ul class="dropdown-menu">
+                @foreach (var type in orderTypes)
+                {
+                    <li>
+                        <a href="@orderUrlBuilder(type.Type)"
+                           class="dropdown-item @(Model.OrderType == type.Type ? "active" :"")">
+                            @type.Name
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+        <a asp-action="AddArticleForm" asp-controller="News" class="btn btn-success btn-lg my-2">Добавить статью</a>
+    </div>
+
+    <div class="row mt-4">
+        @foreach (var article in Model.Articles)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <img src="@article.ImageUrl" class="card-img-top" alt="@article.Title" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@article.Title</h5>
+                        <p class="card-text text-truncate">
+                            @(article.Content.Length > 100 ? $"{article.Content[..100]}..." : article.Content)
+                        </p>
+                        <p class="card-text">
+                            <small class="text-muted">@article.PublishedDate.ToString("dd MMMM yyyy")</small>
+                        </p>
+                        <a href="/News/Details/@article.Id" class="btn btn-primary">Читать далее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <nav class="mt-4 pb-2">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="?page=@(Model.Page-1)">Предыдущая</a>
+            </li>
+            @if (Model.MaxPage <= 10)
+            {
+                @for (var i = 1; i <= Model.MaxPage; i++)
+                {
+                    <li class="page-item @(Model.Page == i ? "active" : "")">
+                        <a class="page-link" href="@pageUrlBuilder(i)">@i</a>
+                    </li>
+                }
+            }
+            else
+            {
+                <li class="page-item @(Model.Page == 1 ? "active" : "")">
+                    <a class="page-link" href="@pageUrlBuilder(1)">1</a>
+                </li>
+                @if (Model.Page - 4 > 2)
+                {
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                }
+                @for (int i = Math.Max(Model.Page - 4, 2), n = i; i < Math.Min(n + 9, Model.MaxPage); i++)
+                {
+                    <li class="page-item @(Model.Page == i ? "active" : "")">
+                        <a class="page-link" href="@pageUrlBuilder(i)">@i</a>
+                    </li>
+                }
+                @if (Model.MaxPage - Model.Page > 5)
+                {
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.Page == Model.MaxPage ? "active" : "")">
+                    <a class="page-link" href="@pageUrlBuilder(Model.MaxPage)">@Model.MaxPage</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.MaxPage ? "disabled" : "")">
+                <a class="page-link" href="?page=@(Model.Page+1)">Следующая</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+
+@functions
+{
+    /// <summary>
+    /// Builds a query string from the current HTTP request, excluding specified query keys.
+    /// </summary>
+    /// <param name="queryString">
+    /// When the method returns, contains the constructed query string with excluded keys removed,
+    /// or an empty string if no query parameters remain after filtering
+    /// </param>
+    /// <param name="excludeQueryKeys">
+    /// Query keys to exclude from the resulting query string
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> if the resulting query string contains any parameters after excluding specified keys;
+    /// otherwise, <see langword="false"/>
+    /// </returns>
+    bool TryGetQueryString(out string queryString, params string[] excludeQueryKeys)
+    {
+        queryString = string.Empty;
+
+        var where = Context.Request.Query
+            .Where(p => excludeQueryKeys.Contains(p.Key) is false).ToList();
+        var query = where
+            .Select(p => $"{p.Key}={Uri.EscapeDataString(p.Value.ToString())}");
+
+        if (where.Any() is false)
+        {
+            return false;
+        }
+
+        queryString = string.Join("&", query);
+        return true;
+    }
+}

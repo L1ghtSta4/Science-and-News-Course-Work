@@ -1,0 +1,27 @@
+﻿@model RegisterModel?;
+
+<div class="w-50 m-auto" style="max-width: 400px;">
+    <form asp-action="Register" asp-controller="Auth" method="post" id="register_form">
+        <h1 class="h3 mb-3 fw-normal">Создать аккаунт</h1>
+        <div class="form-floating">
+            <input type="text" class="form-control" id="username" name="username" minlength="3" maxlength="25"
+                   placeholder="Username" required>
+            <label for="username">Имя пользователя</label>
+        </div>
+        <div class="form-floating mt-2">
+            <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+            <label for="password">Пароль</label>
+        </div>
+    </form>
+    <div class="d-flex flex-column flex-sm-row mt-3 gap-2 justify-content-center">
+        <a asp-action="LoginView" asp-controller="Auth" class="btn btn-outline-secondary flex-fill">Авторизоваться</a>
+        <button class="btn btn-primary flex-fill" type="submit" form="register_form">Зарегистрироваться</button>
+    </div>
+</div>
+
+@{
+    if (Model?.ErrorMessage is { } message)
+    {
+        <script>alert("@message")</script>
+    }
+}

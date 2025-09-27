@@ -1,0 +1,7 @@
+﻿@model Science_and_News.Models.Article
+
+<h1>@Model.Title</h1>
+<p><strong>Категория:</strong> @Model.Category</p>
+<p><strong>Опубликовано:</strong> @Model.PublishedDate.ToString("dd.MM.yyyy")</p>
+<p>@Model.Content</p>
+<a asp-action="Index" asp-controller="News">Назад к списку новостей</a>
